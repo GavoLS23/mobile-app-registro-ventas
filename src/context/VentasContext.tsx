@@ -61,6 +61,9 @@ function buildResumenStats(registros: Registro[], periodo: Periodo, cfg: Config)
 
   let ingresos = 0;
   let costos = 0;
+  let reinversionVentas = 0;
+  let gananciaVentas = 0;
+
   let cntB = 0,
     cntG = 0,
     cntC = 0;
@@ -68,8 +71,24 @@ function buildResumenStats(registros: Registro[], periodo: Periodo, cfg: Config)
     ingG = 0,
     ingC = 0;
 
+  const curCostPerB = cfg.bPiezas > 0 ? cfg.bCosto / cfg.bPiezas : 0;
+  const curCostPerG = cfg.gPiezas > 0 ? cfg.gCosto / cfg.gPiezas : 0;
+
   ventas.forEach((r) => {
     ingresos += r.total;
+
+    let unitCost = r.costoUnitarioH;
+    if (unitCost === undefined) {
+      if (r.subtipo === 'brownie') unitCost = curCostPerB;
+      else if (r.subtipo === 'gomita') unitCost = curCostPerG;
+      else if (r.subtipo === 'combo') unitCost = curCostPerB + curCostPerG;
+      else unitCost = 0;
+    }
+
+    const costOfSale = r.cantidad * unitCost;
+    reinversionVentas += costOfSale;
+    gananciaVentas += r.total - costOfSale;
+
     if (r.subtipo === 'brownie') {
       cntB += r.cantidad;
       ingB += r.total;
@@ -121,6 +140,8 @@ function buildResumenStats(registros: Registro[], periodo: Periodo, cfg: Config)
     ingresos,
     costos,
     ganancia,
+    reinversionVentas,
+    gananciaVentas,
     margenPct,
     cntB,
     cntG,

@@ -73,17 +73,31 @@ export function ResumenScreen() {
             <Text style={[styles.statValue, styles.green]}>{formatMoney(s.ingresos)}</Text>
             <Text style={styles.statSub}>{s.ventas.length} ventas</Text>
           </View>
-          <View style={styles.statCard}>
-            <Text style={styles.statLabel}>Costos producción</Text>
-            <Text style={[styles.statValue, styles.red]}>{formatMoney(s.costos)}</Text>
-            <Text style={styles.statSub}>{s.tandas.length} registros prod.</Text>
+          
+          <View style={styles.statGrid2}>
+            <View style={styles.statCard}>
+              <Text style={styles.statLabel}>Reinversión (Ventas)</Text>
+              <Text style={[styles.statValue, styles.orange]}>{formatMoney(s.reinversionVentas)}</Text>
+            </View>
+            <View style={styles.statCard}>
+              <Text style={styles.statLabel}>Ganancia (Ventas)</Text>
+              <Text style={[styles.statValue, styles.green]}>{formatMoney(s.gananciaVentas)}</Text>
+            </View>
           </View>
-          <View style={styles.statCard}>
-            <Text style={styles.statLabel}>Ganancia neta</Text>
-            <Text style={[styles.statValue, s.ganancia >= 0 ? styles.green : styles.red]}>
-              {formatMoney(s.ganancia)}
-            </Text>
-            <Text style={[styles.margenPill, margenClass]}>{s.margenPct}% margen</Text>
+
+          <View style={styles.statGrid2}>
+            <View style={styles.statCard}>
+              <Text style={styles.statLabel}>Costos producción</Text>
+              <Text style={[styles.statValue, styles.red]}>{formatMoney(s.costos)}</Text>
+              <Text style={styles.statSub}>{s.tandas.length} registros prod.</Text>
+            </View>
+            <View style={styles.statCard}>
+              <Text style={styles.statLabel}>Ganancia neta global</Text>
+              <Text style={[styles.statValue, s.ganancia >= 0 ? styles.green : styles.red]}>
+                {formatMoney(s.ganancia)}
+              </Text>
+              <Text style={[styles.margenPill, margenClass]}>{s.margenPct}% margen</Text>
+            </View>
           </View>
         </View>
       </View>
@@ -264,6 +278,7 @@ const styles = StyleSheet.create({
   statSub: { fontSize: 12, color: colors.textSecondary, marginTop: 4 },
   green: { color: colors.comboGreen },
   red: { color: colors.gomitaRed },
+  orange: { color: colors.warningOrange },
   margenPill: {
     marginTop: 8,
     alignSelf: 'flex-start',
