@@ -28,6 +28,8 @@ export interface RegistroVenta {
   cantidad: number;
   precio: number;
   total: number;
+  /** Costo de producción por unidad al momento de la venta para cálculo de ganancia real. */
+  costoUnitarioH?: number; 
 }
 
 export interface RegistroTanda {
@@ -40,6 +42,8 @@ export interface RegistroTanda {
   costo: number;
   cantidadTandas: number;
   mediaTanda: boolean;
+  /** Precio de venta unitario al momento de la producción para cálculo de ingreso potencial histórico. */
+  precioVentaH?: number;
 }
 
 /** Pérdida / muestra / producto no vendible: resta stock sin ingreso. */
@@ -51,6 +55,8 @@ export interface RegistroMerma {
   cantidad: number;
   /** Valor a precio de venta al momento del registro (PVP × cantidad). */
   valorEstimado?: number;
+  /** Costo de producción por unidad al momento del registro. */
+  costoUnitarioH?: number;
 }
 
 export type Registro = RegistroVenta | RegistroTanda | RegistroMerma;

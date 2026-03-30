@@ -1,10 +1,11 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useVentas } from '../context/VentasContext';
 import { colors } from '../theme';
 import { formatDate, formatMoney, formatTandaCantidad } from '../utils/format';
 import type { FiltroHistorial, Registro, RegistroMerma, RegistroTanda, RegistroVenta } from '../types';
+import { RegistroDetailModal } from '../components/RegistroDetailModal';
 
 function mermaValorRegistro(m: RegistroMerma, precioB: number, precioG: number): number {
   return m.valorEstimado ?? m.cantidad * (m.subtipo === 'brownie' ? precioB : precioG);
@@ -21,6 +22,7 @@ const FILTROS: { id: FiltroHistorial; label: string }[] = [
 
 export function HistorialScreen() {
   const { cfg, registros, filtroHistorial, setFiltroHistorial, eliminarRegistro } = useVentas();
+  const [selectedRegistro, setSelectedRegistro] = useState<Registro | null>(null);
 
   const lista = useMemo(() => {
     let l: Registro[] = [...registros];
@@ -75,10 +77,22 @@ export function HistorialScreen() {
         </View>
       ) : (
         lista.map((r) => (
-          <HistRow key={r.id} r={r} cfg={cfg} onDelete={() => onDelete(r.id)} />
+          <HistRow 
+            key={r.id} 
+            r={r} 
+            cfg={cfg} 
+            onDelete={() => onDelete(r.id)} 
+            onPress={(reg) => setSelectedRegistro(reg)}
+          />
         ))
       )}
     </ScrollView>
+
+    <RegistroDetailModal 
+      registro={selectedRegistro} 
+      onClose={() => setSelectedRegistro(null)} 
+      cfg={cfg}
+    />
     </SafeAreaView>
   );
 }
@@ -87,19 +101,22 @@ function HistRow({
   r,
   cfg,
   onDelete,
+  onPress,
 }: {
   r: Registro;
-  cfg: { precioB: number; precioG: number };
+  cfg: any;
   onDelete: () => void;
+  onPress: (r: Registro) => void;
 }) {
   if (r.tipo === 'tanda') {
     const t = r as RegistroTanda;
     const lotes = formatTandaCantidad(t.cantidadTandas);
     const precioV = t.subtipo === 'brownie' ? cfg.precioB : cfg.precioG;
-    const gananciaPotencial = t.piezas * precioV - t.costo;
+    const totalPiezas = t.piezas * (t.cantidadTandas || 1);
+    const gananciaPotencial = totalPiezas * precioV - t.costo;
     const unit = t.subtipo === 'brownie' ? 'pzas/lote' : 'pqts/lote';
     return (
-      <View style={styles.row}>
+      <Pressable style={styles.row} onPress={() => onPress(t)}>
         <View style={[styles.ico, { backgroundColor: '#f5ddb8' }]}>
           <Text>{t.subtipo === 'brownie' ? '🍫' : '🍬'}</Text>
         </View>
@@ -117,7 +134,7 @@ function HistRow({
         <Pressable onPress={onDelete} style={styles.del}>
           <Text>🗑</Text>
         </Pressable>
-      </View>
+      </Pressable>
     );
   }
 
@@ -126,7 +143,7 @@ function HistRow({
     const unit = m.subtipo === 'brownie' ? 'piezas' : 'paquetes';
     const v = mermaValorRegistro(m, cfg.precioB, cfg.precioG);
     return (
-      <View style={styles.row}>
+      <Pressable style={styles.row} onPress={() => onPress(m)}>
         <View style={[styles.ico, { backgroundColor: '#fff3e0' }]}>
           <Text>{m.subtipo === 'brownie' ? '🍫' : '🍬'}</Text>
         </View>
@@ -143,7 +160,7 @@ function HistRow({
         <Pressable onPress={onDelete} style={styles.del}>
           <Text>🗑</Text>
         </Pressable>
-      </View>
+      </Pressable>
     );
   }
 
@@ -152,7 +169,7 @@ function HistRow({
     v.subtipo === 'brownie' ? '#f5ddb8' : v.subtipo === 'gomita' ? '#ffeef2' : '#e8f5e9';
   const icons: Record<string, string> = { brownie: '🍫', gomita: '🍬', combo: '🎁' };
   return (
-    <View style={styles.row}>
+    <Pressable style={styles.row} onPress={() => onPress(v)}>
       <View style={[styles.ico, { backgroundColor: bg }]}>
         <Text>{icons[v.subtipo]}</Text>
       </View>
@@ -166,7 +183,7 @@ function HistRow({
       <Pressable onPress={onDelete} style={styles.del}>
         <Text>🗑</Text>
       </Pressable>
-    </View>
+    </Pressable>
   );
 }
 

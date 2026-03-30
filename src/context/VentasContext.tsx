@@ -222,6 +222,9 @@ export function VentasProvider({ children }: { children: React.ReactNode }) {
       const ventas: RegistroVenta[] = [];
       const { brownie, gomita, combo } = cantidadesVenta;
 
+      const costPerB = cfg.bPiezas > 0 ? cfg.bCosto / cfg.bPiezas : 0;
+      const costPerG = cfg.gPiezas > 0 ? cfg.gCosto / cfg.gPiezas : 0;
+
       if (brownie > 0) {
         ventas.push({
           id: Date.now() + Math.random(),
@@ -231,6 +234,7 @@ export function VentasProvider({ children }: { children: React.ReactNode }) {
           cantidad: brownie,
           precio: cfg.precioB,
           total: brownie * cfg.precioB,
+          costoUnitarioH: costPerB,
         });
       }
       if (gomita > 0) {
@@ -242,6 +246,7 @@ export function VentasProvider({ children }: { children: React.ReactNode }) {
           cantidad: gomita,
           precio: cfg.precioG,
           total: gomita * cfg.precioG,
+          costoUnitarioH: costPerG,
         });
       }
       if (combo > 0) {
@@ -253,6 +258,7 @@ export function VentasProvider({ children }: { children: React.ReactNode }) {
           cantidad: combo,
           precio: cfg.precioC,
           total: combo * cfg.precioC,
+          costoUnitarioH: costPerB + costPerG,
         });
       }
 
@@ -281,9 +287,6 @@ export function VentasProvider({ children }: { children: React.ReactNode }) {
       showToast(`Venta registrada: ${parts.join(' + ')}`, '✅');
 
       // Popup de reinversión vs ganancia
-      const costPerB = cfg.bPiezas > 0 ? cfg.bCosto / cfg.bPiezas : 0;
-      const costPerG = cfg.gPiezas > 0 ? cfg.gCosto / cfg.gPiezas : 0;
-
       const totalSale = brownie * cfg.precioB + gomita * cfg.precioG + combo * cfg.precioC;
       const totalReinvest = (brownie + combo) * costPerB + (gomita + combo) * costPerG;
       const totalProfit = totalSale - totalReinvest;
@@ -321,6 +324,7 @@ export function VentasProvider({ children }: { children: React.ReactNode }) {
           costo: costoFinal * cantidadesTandas.brownie,
           cantidadTandas: cantidadesTandas.brownie,
           mediaTanda: esMedia,
+          precioVentaH: cfg.precioB,
         });
         registradas.push(`${formatTandaCantidad(cantidadesTandas.brownie)} 🍫 Brownie`);
       }
@@ -340,6 +344,7 @@ export function VentasProvider({ children }: { children: React.ReactNode }) {
           costo: costoFinal * cantidadesTandas.gomita,
           cantidadTandas: cantidadesTandas.gomita,
           mediaTanda: esMedia,
+          precioVentaH: cfg.precioG,
         });
         registradas.push(`${formatTandaCantidad(cantidadesTandas.gomita)} 🍬 Gomita`);
       }
@@ -369,6 +374,9 @@ export function VentasProvider({ children }: { children: React.ReactNode }) {
         showToast('No hay stock suficiente para registrar esa merma', '⚠️');
         return;
       }
+      const costPerB = cfg.bPiezas > 0 ? cfg.bCosto / cfg.bPiezas : 0;
+      const costPerG = cfg.gPiezas > 0 ? cfg.gCosto / cfg.gPiezas : 0;
+
       const nuevos: RegistroMerma[] = [];
       let valorTotal = 0;
       if (brownie > 0) {
@@ -381,6 +389,7 @@ export function VentasProvider({ children }: { children: React.ReactNode }) {
           subtipo: 'brownie',
           cantidad: brownie,
           valorEstimado: v,
+          costoUnitarioH: costPerB,
         });
       }
       if (gomita > 0) {
@@ -393,6 +402,7 @@ export function VentasProvider({ children }: { children: React.ReactNode }) {
           subtipo: 'gomita',
           cantidad: gomita,
           valorEstimado: v,
+          costoUnitarioH: costPerG,
         });
       }
       const next = [...nuevos, ...registros];
